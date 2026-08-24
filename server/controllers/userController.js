@@ -100,30 +100,71 @@ export const updateUserData = async (req, res) => {
 
 
 // Find Users using username, email, location, name
+// export const discoverUsers = async (req, res) => {
+//     try {
+//         const {userId} = req.auth();
+//         const {input} = req.body;
+
+//         const allUsers = await User.find(
+//             {
+//                 $or: [
+//                     {username: new RegExp(input, 'i')},
+//                     {email: new RegExp(input, 'i')},
+//                     {full_name: new RegExp(input, 'i')},
+//                     {location: new RegExp(input, 'i')}
+//                 ]
+//             }
+//         )
+//         const filteredUsers = allUsers.filter(user=> user._id !== userId);
+//         res.json({success: true, users: error.message})
+        
+//     } catch (error) {
+//         console.log(error);
+//         res.json({success: false, message: error.message})
+//     }
+// }
+
+
+
 export const discoverUsers = async (req, res) => {
     try {
-        const {userId} = req.auth();
-        const {input} = req.body;
+        const { userId } = req.auth();
+        const { input } = req.body;
 
-        const allUsers = await User.find(
-            {
-                $or: [
-                    {username: new RegExp(input, 'i')},
-                    {email: new RegExp(input, 'i')},
-                    {full_name: new RegExp(input, 'i')},
-                    {location: new RegExp(input, 'i')}
-                ]
-            }
-        )
-        const filteredUsers = allUsers.filter(user=> user._id !== userId);
-        res.json({success: true, users: error.message})
-        
+        if (!input || !input.trim()) {
+            return res.json({
+                success: true,
+                users: []
+            });
+        }
+
+        const allUsers = await User.find({
+            $or: [
+                { username: new RegExp(input, "i") },
+                { email: new RegExp(input, "i") },
+                { full_name: new RegExp(input, "i") },
+                { location: new RegExp(input, "i") }
+            ]
+        });
+
+        const filteredUsers = allUsers.filter(
+            user => user._id.toString() !== userId
+        );
+
+        res.json({
+            success: true,
+            users: filteredUsers
+        });
+
     } catch (error) {
         console.log(error);
-        res.json({success: false, message: error.message})
-    }
-}
 
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
 
 // Follow users
 export const followUser = async (req, res) => {
@@ -227,26 +268,120 @@ export const sendConnectionRequest = async (req, res) => {
 
 
 // Get User connections
-export const getUserConnections = async (req, res) => {
-    try {
-        const {userId} = req.auth()
-        const user = await User.findById(userId).populate('connections followers following')
+// export const getUserConnections = async (req, res) => {
+//     try {
+//         const {userId} = req.auth()
+//         const user = await User.findById(userId).populate('connections followers following')
 
-        const connections = user.connections
-        const followers = user.followers
-        const following = user.following
+//         const connections = user.connections
+//         const followers = user.followers
+//         const following = user.following
 
-        const pendingConnections = (await Connection.find({to_user_id: userId,
-        status: 'pending'}).populate('from_user_id')).map(connection=>connection.from_user_id)
+//         const pendingConnections = (await Connection.find({to_user_id: userId,
+//         status: 'pending'}).populate('from_user_id')).map(connection=>connection.from_user_id)
 
-        res.json({success: true, connections, followers, following, pendingConnections})
+//         res.json({success: true, connections, followers, following, pendingConnections})
         
 
+//     } catch (error) {
+//         console.log(error);
+//         res.json({success: false, message: error.message})
+//     }
+// }
+
+// export const getUserConnections = async (req, res) => {
+//     try {
+//         const { userId } = req.auth();
+
+//         console.log("Clerk userId:", userId);
+
+//         const user = await User.findById(userId);
+
+//         console.log("MongoDB user:", user);
+
+//         if (!user) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "User not found in MongoDB",
+//                 userId
+//             });
+//         }
+
+//         const populatedUser = await User.findById(userId)
+//             .populate('connections followers following');
+
+//         const connections = populatedUser.connections;
+//         const followers = populatedUser.followers;
+//         const following = populatedUser.following;
+
+//         const pendingConnections = (
+//             await Connection.find({
+//                 to_user_id: userId,
+//                 status: 'pending'
+//             }).populate('from_user_id')
+//         ).map(connection => connection.from_user_id);
+
+//         res.json({
+//             success: true,
+//             connections,
+//             followers,
+//             following,
+//             pendingConnections
+//         });
+
+//     } catch (error) {
+//         console.log(error);
+//         res.status(500).json({
+//             success: false,
+//             message: error.message
+//         });
+//     }
+// };
+
+
+export const getUserConnections = async (req, res) => {
+    try {
+        const { userId } = req.auth();
+
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found in MongoDB",
+                userId
+            });
+        }
+
+        const populatedUser = await User.findById(userId)
+            .populate("connections followers following");
+
+        const connections = populatedUser.connections;
+        const followers = populatedUser.followers;
+        const following = populatedUser.following;
+
+        const pendingConnections = (
+            await Connection.find({
+                to_user_id: userId,
+                status: "pending"
+            }).populate("from_user_id")
+        ).map(connection => connection.from_user_id);
+
+        res.json({
+            success: true,
+            connections,
+            followers,
+            following,
+            pendingConnections
+        });
+
     } catch (error) {
-        console.log(error);
-        res.json({success: false, message: error.message})
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
     }
-}
+};
 
 // Accept Connection Request
 export const acceptConnectionRequest = async (req, res) => {
