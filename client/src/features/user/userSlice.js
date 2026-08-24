@@ -20,13 +20,15 @@ export const updateUser = createAsyncThunk('user/update', async({userData, token
     const {data} = await api.post('/api/user/update', userData, {
         headers: {Authorization: `Bearer ${token}`}
     })
-    if(data.success){
-        toast.success(data.message)
-        return data.user
-    }else {
-        toast.error(data.message)
-        return null
-    }
+    // if(data.success){
+    //     toast.success(data.message)
+    //     return data.user
+    // }else {
+    //     toast.error(data.message)
+    //     return null
+    // }
+
+    return data
 })
 
 const userSlice = createSlice({
