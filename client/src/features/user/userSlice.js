@@ -21,10 +21,10 @@ export const updateUser = createAsyncThunk('user/update', async({userData, token
         headers: {Authorization: `Bearer ${token}`}
     })
     if(data.success){
-        toast.success(data.message)
+        // toast.success(data.message)
         return data.user
     }else {
-        toast.error(data.message)
+        // toast.error(data.message)
         return null
     }
 })
