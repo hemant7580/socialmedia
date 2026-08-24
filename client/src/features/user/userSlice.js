@@ -8,6 +8,8 @@ const initialState = {
 }
 
 export const fetchUser =createAsyncThunk('user/fetchUser', async(token) => {
+    console.log("TOKEN EXISTS:", !!token);
+    console.log("TOKEN:", token);
     const {data} = await api.get('/api/user/data', {
         headers: {Authorization: `Bearer ${token}`}
     })
